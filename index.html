@@ -20,7 +20,7 @@
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.75 "IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow-x:clip}
-main{max-width:62ch;margin:0 auto;padding:clamp(48px,12vh,120px) max(5vw,20px) 80px}
+main{width:min(100% - 2*max(5vw,20px),68ch);margin:0 auto;padding:clamp(48px,12vh,120px) 0 80px}
 a{color:inherit;text-decoration:underline;text-decoration-color:var(--dim);text-underline-offset:3px;text-decoration-thickness:1px}
 a:hover,a:focus-visible{text-decoration-color:var(--ink);outline:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
