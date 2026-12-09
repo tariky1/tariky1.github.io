@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tarik Yildirim</title>
+<meta name="claude:search" content="A plain, minimal single-page personal website for a software engineer, set in a monospace typeface, that behaves like a vim buffer: hjkl moves a block cursor, i enters insert mode, v selects, y copies, gd opens a link. Black text on white with a short intro, a list of work with years, and contact links. Also known as a personal homepage or about page.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE plain, unadorned
+   IDEA the page is a vim buffer: same text, but the keyboard drives it
+   PICTURE the text itself, with a block cursor
+   COLOUR white or black ground, ink, one grey
+   TYPE IBM Plex Mono, two weights
+   LAYOUT one narrow column, left aligned; status line pinned to the bottom */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111111);--ink:light-dark(#1a1a1a,#e6e6e6);--dim:light-dark(#767676,#8c8c8c);--sel:light-dark(#dcdcdc,#3a3a3a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.75 "IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow-x:clip}
+main{max-width:62ch;margin:0 auto;padding:clamp(48px,12vh,120px) max(5vw,20px) 80px}
+a{color:inherit;text-decoration:underline;text-decoration-color:var(--dim);text-underline-offset:3px;text-decoration-thickness:1px}
+a:hover,a:focus-visible{text-decoration-color:var(--ink);outline:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+
+<style>
+h1{font-size:14px;font-weight:500;margin:0 0 32px}
+h2{font-size:14px;font-weight:500;margin:44px 0 12px;color:var(--dim)}
+p{margin:0 0 14px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:16px}
+.row span:last-child{color:var(--dim);white-space:nowrap}
+#doc ul{list-style:none;margin:0;padding:0}
+#doc li{margin:0 0 6px}
+.vim #doc{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+</style>
+<div id="doc">
+<h1>Tarik Yildirim</h1>
+<p>Software engineer in New York. I was the first hire at <a href="https://www.getauctor.com/">Auctor</a>, where I work on the backend, infrastructure and agent platform.</p>
+<p>Before that I was at Tesla and Capital One, and studied computer science at Johns Hopkins.</p>
+<h2>Work</h2>
+<ul>
+<li class="row"><span>Auctor, founding engineer</span><span>2025–</span></li>
+<li class="row"><span>Tesla, software engineer</span><span>2024–25</span></li>
+<li class="row"><span>Capital One, intern</span><span>2024</span></li>
+<li class="row"><span>Johns Hopkins, teaching assistant</span><span>2022–25</span></li>
+</ul>
+<h2>Contact</h2>
+<ul>
+<li><a href="mailto:yildirimtarikcan@gmail.com">yildirimtarikcan@gmail.com</a></li>
+<li><a href="https://linkedin.com/in/tarik-yildirim">LinkedIn</a>, <a href="https://github.com/tariky1">GitHub</a></li>
+</ul>
+</div>
+
+<style>
+#buf{display:none;cursor:text}
+.vim #buf{display:block}
+.ln{white-space:pre;min-height:1.75em}
+.ln .b{font-weight:500}
+.ln .d{color:var(--dim)}
+.ln .cur{background:var(--ink);color:var(--bg);text-decoration-color:var(--bg)}
+.ln .cur.ins{background:none;color:inherit;box-shadow:inset 2px 0 var(--ink)}
+.ln .sel{background:var(--sel)}
+#bar{position:fixed;left:0;right:0;bottom:0;display:none;justify-content:space-between;gap:16px;padding:6px max(5vw,20px);background:var(--bg);color:var(--dim);font-size:13px;white-space:pre}
+.vim #bar{display:flex}
+#bar b{font-weight:500;color:var(--ink)}
+@media (hover:none) and (pointer:coarse){.ln .cur{background:none;color:inherit;text-decoration-color:var(--dim)}#bar{display:none!important}}
+</style>
+<div id="buf" aria-hidden="true"></div>
+
+</main>
+<div id="bar" aria-hidden="true"><span id="msg"></span><span id="pos"></span></div>
+
+<script>
+{
+const S=(t,o={})=>({t,...o});
+const blocks=[
+  {k:"p",s:[S("Tarik Yildirim",{c:"b"})]},{k:"gap"},{k:"gap"},
+  {k:"p",s:[S("Software engineer in New York. I was the first hire at "),S("Auctor",{h:"https://www.getauctor.com/"}),S(", where I work on the backend, infrastructure and agent platform.")]},{k:"gap"},
+  {k:"p",s:[S("Before that I was at Tesla and Capital One, and studied computer science at Johns Hopkins.")]},{k:"gap"},{k:"gap"},
+  {k:"p",s:[S("Work",{c:"d"})]},{k:"gap"},
+  {k:"row",l:"Auctor, founding engineer",r:"2025–"},
+  {k:"row",l:"Tesla, software engineer",r:"2024–25"},
+  {k:"row",l:"Capital One, intern",r:"2024"},
+  {k:"row",l:"Johns Hopkins, teaching assistant",r:"2022–25"},{k:"gap"},{k:"gap"},
+  {k:"p",s:[S("Contact",{c:"d"})]},{k:"gap"},
+  {k:"p",s:[S("yildirimtarikcan@gmail.com",{h:"mailto:yildirimtarikcan@gmail.com"})]},
+  {k:"p",s:[S("LinkedIn",{h:"https://linkedin.com/in/tarik-yildirim"}),S(", "),S("GitHub",{h:"https://github.com/tariky1"})]}
+];
+const root=document.documentElement,buf=document.getElementById("buf"),msgEl=document.getElementById("msg"),posEl=document.getElementById("pos");
+const cells=seg=>[...seg.t].map(ch=>({ch,h:seg.h,c:seg.c}));
+const sp=n=>Array.from({length:Math.max(0,n)},()=>({ch:" "}));
+function wrap(cs,cols){const out=[];let line=[];let lastSp=-1;
+  for(const c of cs){line.push(c);if(c.ch===" ")lastSp=line.length-1;
+    if(line.length>cols){if(lastSp>0){const rest=line.slice(lastSp+1);out.push(line.slice(0,lastSp));line=rest}else{out.push(line.slice(0,cols));line=line.slice(cols)}lastSp=-1;line.forEach((x,i)=>{if(x.ch===" ")lastSp=i})}}
+  out.push(line);return out}
+function build(cols){const L=[];
+  for(const b of blocks){
+    if(b.k==="gap")L.push([]);
+    else if(b.k==="p")L.push(...wrap(b.s.flatMap(cells),cols));
+    else{const l=[...b.l].map(ch=>({ch})),r=[...b.r].map(ch=>({ch,c:"d"}));
+      if(l.length+r.length+1<=cols)L.push([...l,...sp(cols-l.length-r.length),...r]);
+      else{L.push(l);L.push([...sp(cols-r.length),...r])}}}
+  return L}
+function measure(){const t=document.createElement("span");t.textContent="x".repeat(40);t.style.cssText="position:absolute;visibility:hidden;white-space:pre";buf.appendChild(t);const w=t.getBoundingClientRect().width/40;t.remove();return Math.max(24,Math.floor(buf.clientWidth/(w||8.4)))}
+
+let lines=[],cur={l:0,c:0},want=0,mode="n",anchor=null,count="",pend="",cmd="",reg=null,undo=[],dirty=false,message="hjkl to move, i to edit, v to select",cols=62;
+root.classList.add("vim");
+const len=l=>lines[l].length;
+const maxC=l=>mode==="i"?len(l):Math.max(0,len(l)-1);
+const clamp=()=>{cur.l=Math.min(Math.max(0,cur.l),lines.length-1);cur.c=Math.min(Math.max(0,cur.c),maxC(cur.l))};
+const snap=()=>{undo.push({lines:JSON.stringify(lines),cur:{...cur}});if(undo.length>200)undo.shift();dirty=true};
+const esc=s=>s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const before=(a,b)=>a.l<b.l||(a.l===b.l&&a.c<=b.c);
+function selRange(){if(!anchor)return null;let a=anchor,b=cur;if(!before(a,b))[a,b]=[b,a];
+  if(mode==="V")return{a:{l:a.l,c:0},b:{l:b.l,c:Infinity}};return{a,b}}
+function inSel(r,l,c){if(!r)return false;if(l<r.a.l||l>r.b.l)return false;if(l===r.a.l&&c<r.a.c)return false;if(l===r.b.l&&c>r.b.c)return false;return true}
+function render(){const r=selRange();let html="";
+  lines.forEach((ln,l)=>{let s="",open=null;const n=Math.max(ln.length,(l===cur.l&&cur.c>=ln.length)?cur.c+1:0);
+    for(let c=0;c<n;c++){const x=ln[c]||{ch:" "};
+      if(open!==x.h){if(open)s+="</a>";if(x.h)s+=`<a href="${esc(x.h)}">`;open=x.h}
+      const cl=[x.c,(l===cur.l&&c===cur.c)?"cur":"",(l===cur.l&&c===cur.c&&mode==="i")?"ins":"",inSel(r,l,c)?"sel":""].filter(Boolean).join(" ");
+      s+=`<span data-l="${l}" data-c="${c}"${cl?` class="${cl}"`:""}>${esc(x.ch)}</span>`}
+    if(open)s+="</a>";html+=`<div class="ln" data-l="${l}">${s}</div>`});
+  buf.innerHTML=html;
+  const label={i:"-- INSERT --",v:"-- VISUAL --",V:"-- VISUAL LINE --"}[mode];
+  msgEl.innerHTML=mode===":"?esc(":"+cmd):label?`<b>${label}</b>`:esc(message);
+  posEl.textContent=`${cur.l+1},${cur.c+1}`;
+  buf.querySelector(".cur")?.scrollIntoView({block:"nearest"})}
+function reset(){cols=measure();lines=build(cols);undo=[];dirty=false;clamp()}
+
+const isW=ch=>!!ch&&/\S/.test(ch);
+const charAt=p=>lines[p.l][p.c]?.ch;
+function step(p,d){const q={...p};q.c+=d;if(q.c<0){if(q.l===0)return null;q.l--;q.c=Math.max(0,len(q.l)-1)}else if(q.c>=len(q.l)){if(q.l===lines.length-1)return null;q.l++;q.c=0}return q}
+function wordF(){let p={...cur},prev=charAt(p);for(;;){const q=step(p,1);if(!q)return p;const nl=q.l!==p.l;p=q;const ch=charAt(p);if((isW(ch)&&(!isW(prev)||nl))||len(p.l)===0)return p;prev=ch}}
+function wordB(){let p={...cur};for(;;){const q=step(p,-1);if(!q)return p;p=q;const ch=charAt(p),pr=p.c>0?charAt({l:p.l,c:p.c-1}):undefined;if((isW(ch)&&!isW(pr))||len(p.l)===0)return p}}
+function wordE(){let p=step(cur,1)||cur;while(!isW(charAt(p))){const q=step(p,1);if(!q)return p;p=q}for(;;){const q=step(p,1);if(!q||q.l!==p.l||!isW(charAt(q)))return p;p=q}}
+function para(d){let l=cur.l+d;while(l>0&&l<lines.length-1&&len(l)>0)l+=d;return Math.min(Math.max(0,l),lines.length-1)}
+const textOf=cs=>cs.map(x=>x.ch).join("");
+const copy=t=>{try{navigator.clipboard?.writeText(t).catch(()=>{})}catch(err){}};
+function yank(r){if(mode==="V"){reg={lines:lines.slice(r.a.l,r.b.l+1).map(x=>x.map(c=>({...c}))),lw:true};copy(reg.lines.map(textOf).join("\n"))}
+  else{const parts=[];for(let l=r.a.l;l<=r.b.l;l++){const s=l===r.a.l?r.a.c:0,e=l===r.b.l?r.b.c+1:len(l);parts.push(lines[l].slice(s,e).map(c=>({...c})))}
+    reg={parts,lw:false};copy(parts.map(textOf).join("\n"))}}
+function delRange(r){snap();if(mode==="V"){lines.splice(r.a.l,r.b.l-r.a.l+1);if(!lines.length)lines=[[]];cur={l:r.a.l,c:0}}
+  else{const head=lines[r.a.l].slice(0,r.a.c),tail=lines[r.b.l].slice(r.b.c+1);lines.splice(r.a.l,r.b.l-r.a.l+1,[...head,...tail]);cur={...r.a}}}
+function paste(after){if(!reg)return;snap();
+  if(reg.lw){const at=after?cur.l+1:cur.l;lines.splice(at,0,...reg.lines.map(x=>x.map(c=>({...c}))));cur={l:at,c:0}}
+  else{const at=after?Math.min(cur.c+1,len(cur.l)):cur.c,head=lines[cur.l].slice(0,at),tail=lines[cur.l].slice(at),ps=reg.parts.map(p=>p.map(c=>({...c})));
+    if(ps.length===1){lines[cur.l]=[...head,...ps[0],...tail];cur.c=at+ps[0].length-1}
+    else{const mid=ps.slice(1,-1),last=ps[ps.length-1];lines.splice(cur.l,1,[...head,...ps[0]],...mid,[...last,...tail]);cur={l:cur.l+ps.length-1,c:Math.max(0,last.length-1)}}}}
+function openLink(){const h=lines[cur.l][cur.c]?.h;if(!h)return false;const a=document.createElement("a");a.href=h;a.target="_blank";a.rel="noopener";document.body.appendChild(a);a.click();a.remove();return true}
+function runCmd(c){c=c.trim();
+  if(c==="q"||c==="wq"||c==="x")message=dirty?"E37: No write since last change (add ! to override)":"";
+  else if(c==="w")message="E45: 'readonly' option is set (add ! to override)";
+  else if(c==="q!"||c==="e!"){reset();message=""}
+  else if(/^\d+$/.test(c)){cur.l=+c-1;cur.c=0;clamp()}
+  else if(c==="")message="";
+  else message=`E492: Not an editor command: ${c}`}
+const VERT=new Set(["j","k","ArrowDown","ArrowUp"]);
+function move(k,n){
+  for(let i=0;i<n;i++){
+    if(k==="h"||k==="ArrowLeft")cur.c--;
+    else if(k==="l"||k==="ArrowRight")cur.c++;
+    else if(k==="j"||k==="ArrowDown")cur.l++;
+    else if(k==="k"||k==="ArrowUp")cur.l--;
+    else if(k==="w")cur=wordF();else if(k==="b")cur=wordB();else if(k==="e")cur=wordE();
+    else if(k==="}")cur={l:para(1),c:0};else if(k==="{")cur={l:para(-1),c:0};
+    if(VERT.has(k))cur.c=want===Infinity?Infinity:want;
+    clamp()}
+  if(!VERT.has(k))want=cur.c}
+const MOTIONS=new Set(["h","j","k","l","w","b","e","{","}","ArrowLeft","ArrowRight","ArrowUp","ArrowDown"]);
+const KEEP=/lines yanked|^E\d+|Already|No link/;
+
+document.addEventListener("keydown",e=>{
+  if(e.metaKey||e.ctrlKey||e.altKey)return;
+  const k=e.key;let handled=true;
+  if(mode===":"){if(k==="Escape"){mode="n";cmd=""}else if(k==="Enter"){mode="n";runCmd(cmd);cmd=""}else if(k==="Backspace"){if(!cmd)mode="n";cmd=cmd.slice(0,-1)}else if(k.length===1)cmd+=k;else handled=false}
+  else if(mode==="i"){
+    if(k==="Escape"){mode="n";cur.c--;clamp();want=cur.c}
+    else if(k==="Backspace"){if(cur.c>0){lines[cur.l].splice(cur.c-1,1);cur.c--}else if(cur.l>0){const p=len(cur.l-1);lines[cur.l-1].push(...lines[cur.l]);lines.splice(cur.l,1);cur={l:cur.l-1,c:p}}}
+    else if(k==="Enter"){const tail=lines[cur.l].splice(cur.c);lines.splice(cur.l+1,0,tail);cur={l:cur.l+1,c:0}}
+    else if(k==="Tab"){lines[cur.l].splice(cur.c,0,...sp(2));cur.c+=2}
+    else if(k.length===1){lines[cur.l].splice(cur.c,0,{ch:k});cur.c++}
+    else if(k.startsWith("Arrow"))move(k,1);
+    else handled=false}
+  else{
+    if(/^[1-9]$/.test(k)||(k==="0"&&count)){count+=k}
+    else{const n=Math.max(1,parseInt(count||"1",10));const p=pend;pend="";count="";const prevMsg=message;
+      if(p==="g"){if(k==="g"){cur={l:Math.min(n,lines.length)-1,c:0};clamp();want=0}else if(k==="d"||k==="x"){if(!openLink())message="No link under cursor"}}
+      else if(p==="d"){if(k==="d"){snap();reg={lines:lines.splice(cur.l,n),lw:true};if(!lines.length)lines=[[]];clamp()}}
+      else if(p==="y"){if(k==="y"){reg={lines:lines.slice(cur.l,cur.l+n).map(x=>x.map(c=>({...c}))),lw:true};copy(reg.lines.map(textOf).join("\n"));if(n>1)message=`${n} lines yanked`}}
+      else if(MOTIONS.has(k))move(k,n);
+      else if(k==="0"){cur.c=0;want=0}
+      else if(k==="^"){cur.c=Math.max(0,lines[cur.l].findIndex(x=>x.ch!==" "));want=cur.c}
+      else if(k==="$"){cur.c=maxC(cur.l);want=Infinity}
+      else if(k==="G"){cur.l=lines.length-1;cur.c=0;clamp();want=0}
+      else if(mode==="n"&&(k==="g"||k==="d"||k==="y"))pend=k;
+      else if(k==="Escape"){if(mode!=="n"){mode="n";anchor=null}message=""}
+      else if(k==="v"||k==="V"){if(mode===k){mode="n";anchor=null}else{if(mode==="n")anchor={...cur};mode=k}}
+      else if(mode!=="n"&&(k==="y"||k==="d"||k==="x")){const r=selRange();yank(r);if(k==="y")cur={l:r.a.l,c:r.a.c};else delRange(r);mode="n";anchor=null;clamp();want=cur.c}
+      else if("iaAIoO".includes(k)&&k.length===1){snap();if(mode!=="n"){anchor=null}mode="i";
+        if(k==="a")cur.c=Math.min(cur.c+1,len(cur.l));if(k==="A")cur.c=len(cur.l);if(k==="I")cur.c=Math.max(0,lines[cur.l].findIndex(x=>x.ch!==" "));
+        if(k==="o"){lines.splice(cur.l+1,0,[]);cur={l:cur.l+1,c:0}}if(k==="O"){lines.splice(cur.l,0,[]);cur.c=0}}
+      else if(k==="x"){if(len(cur.l)){snap();reg={parts:[lines[cur.l].splice(cur.c,n)],lw:false};clamp()}}
+      else if(k==="p"||k==="P")paste(k==="p");
+      else if(k==="u"){const u=undo.pop();if(u){lines=JSON.parse(u.lines);cur=u.cur;clamp();message=""}else message="Already at oldest change";if(!undo.length)dirty=false}
+      else if(k==="Enter"){if(!openLink()){cur.l++;cur.c=0;clamp()}}
+      else if(k===":"){mode=":";cmd="";anchor=null}
+      else handled=false;
+      if(handled&&message===prevMsg&&!KEEP.test(message)&&k!==":")message=""}}
+  if(handled){e.preventDefault();render()}
+});
+buf.addEventListener("mousedown",e=>{if(e.target.closest("a"))return;const t=e.target.closest("span[data-l]");const ln=e.target.closest(".ln");if(!t&&!ln)return;
+  cur=t?{l:+t.dataset.l,c:+t.dataset.c}:{l:+ln.dataset.l,c:Infinity};if(mode==="v"||mode==="V"){mode="n";anchor=null}clamp();want=cur.c;render()});
+let rt;const ro=new ResizeObserver(()=>{clearTimeout(rt);rt=setTimeout(()=>{const c=measure();if(c!==cols&&!dirty){cols=c;lines=build(cols);clamp();render()}},80)});
+reset();render();ro.observe(buf);
+document.fonts?.ready?.then(()=>{if(!dirty){reset();render()}});
+}
+</script>
+</body>
+</html>
